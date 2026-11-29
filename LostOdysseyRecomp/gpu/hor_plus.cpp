@@ -8,6 +8,9 @@
 #include "settings/config.h"
 #include "cpu/ppc_context.h"
 #include "kernel/memory.h"
+#if LO_PLATFORM_ANDROID
+#include <hid/android_minimap.h>
+#endif
 
 extern "C" PPC_FUNC(__imp__sub_82300E50);
 extern "C" PPC_FUNC(__imp__sub_823BC220);
@@ -369,6 +372,9 @@ PPC_FUNC(sub_8233B380)
 PPC_FUNC(sub_82309408)
 {
     const uint32_t canvas = LoadWord(ctx.r4.u32 + 116);
+#if LO_PLATFORM_ANDROID
+    android_minimap::Scope minimap(ctx.r3.u32, canvas);
+#endif
     uint32_t matrix = 0;
     if (OutputScale().y >= 1.0f || !IsPrimaryCanvas(canvas, matrix))
     {

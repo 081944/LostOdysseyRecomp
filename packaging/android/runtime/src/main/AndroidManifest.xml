@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Startup download of the precompiled shader pack and of GPU driver packages. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Optional custom game folder: the runtime opens game files by path, so a
          folder outside Android/data needs All files access (Android 11+) or the
          storage permission (Android 8-10). The app folder needs neither. -->

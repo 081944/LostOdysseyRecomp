@@ -123,11 +123,19 @@ namespace
 
     void RumbleAll(uint16_t left, uint16_t right, uint32_t duration)
     {
+        bool handled = false;
         for (auto* controller : g_controllers)
         {
             if (!SDL_GamepadConnected(controller)) continue;
-            SDL_RumbleGamepad(controller, left, right, duration);
+            handled = SDL_RumbleGamepad(controller, left, right, duration) || handled;
         }
+#if LO_PLATFORM_ANDROID
+        // Integrated handheld controls can lack InputDevice vibrators while the
+        // chassis exposes a system vibrator. Preserve real external-pad rumble.
+        const uint32_t level = handled ? 0 : (uint32_t(left) * 6 + uint32_t(right) * 4) * 255 / (65535 * 10);
+        const uint32_t milliseconds = duration == UINT32_MAX ? 0xFFFFFFu : std::min(duration, 0xFFFFFEu);
+        SDL_SendAndroidMessage(0x8001, int((milliseconds << 8) | level));
+#endif
     }
     // Caller holds g_hidMutex.
     void ApplyGuestRumble()

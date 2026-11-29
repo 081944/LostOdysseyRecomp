@@ -3,9 +3,7 @@ package io.github.freefrank.lostodyssey;
 import android.app.Activity;
 import android.app.Presentation;
 import android.content.Context;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
 import android.hardware.display.DisplayManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -124,7 +122,7 @@ final class DualScreenManager implements DisplayManager.DisplayListener {
 
     private static final class CompanionPresentation extends Presentation {
         private TextView title, status, points;
-        private MapView map;
+        private NativeMiniMapView map;
 
         CompanionPresentation(Context context, Display display) {
             super(context, display);
@@ -157,13 +155,13 @@ final class DualScreenManager implements DisplayManager.DisplayListener {
             root.addView(status);
             LinearLayout tabs = new LinearLayout(context);
             Button mapTab = new Button(context);
-            mapTab.setText("方位示意");
+            mapTab.setText("原作地图");
             Button listTab = new Button(context);
             listTab.setText("地点列表");
             tabs.addView(mapTab, new LinearLayout.LayoutParams(0, -2, 1));
             tabs.addView(listTab, new LinearLayout.LayoutParams(0, -2, 1));
             root.addView(tabs);
-            map = new MapView(context);
+            map = new NativeMiniMapView(context);
             ScrollView list = new ScrollView(context);
             points = text(context, 16);
             list.addView(points);
@@ -188,8 +186,8 @@ final class DualScreenManager implements DisplayManager.DisplayListener {
         void update(CompanionSnapshot snapshot) {
             title.setText(snapshot.title);
             status.setText(snapshot.status);
-            map.snapshot = snapshot;
-            map.invalidate();
+            map.setFrame(CompanionSnapshot.nativeMinimap());
+            status.setText("原作地图绘制数据 · 独立画布");
             StringBuilder text = new StringBuilder();
             if (snapshot.hasPlayer()) {
                 text.append(String.format(Locale.ROOT, "玩家  X %.0f  Y %.0f  Z %.0f\n\n",
@@ -205,40 +203,4 @@ final class DualScreenManager implements DisplayManager.DisplayListener {
         }
     }
 
-    private static final class MapView extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float density;
-        private CompanionSnapshot snapshot = CompanionSnapshot.waiting();
-
-        MapView(Context context) { super(context); density = getResources().getDisplayMetrics().density; }
-
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            if (!snapshot.hasPlayer()) return;
-            float side = Math.min(getWidth(), getHeight()) - 48 * density;
-            if (side <= 0) return;
-            float left = (getWidth() - side) / 2, top = (getHeight() - side) / 2;
-            paint.setColor(Color.rgb(47, 60, 75));
-            paint.setStrokeWidth(density);
-            for (int i = 0; i <= 4; i++) {
-                float offset = side * i / 4;
-                canvas.drawLine(left + offset, top, left + offset, top + side, paint);
-                canvas.drawLine(left, top + offset, left + side, top + offset, paint);
-            }
-            float[] bounds = snapshot.bounds();
-            paint.setTextSize(12 * density);
-            // World XY axes only: this is not a north-calibrated or floor-aware map.
-            for (int i = snapshot.labels.length; i >= 0; i--) {
-                int p = i * 3;
-                float x = left + (snapshot.positions[p] - bounds[0]) / bounds[2] * side;
-                float y = top + side - (snapshot.positions[p + 1] - bounds[1]) / bounds[2] * side;
-                paint.setColor(i == 0 ? Color.rgb(107, 218, 195) : Color.rgb(244, 192, 106));
-                canvas.drawCircle(x, y, (i == 0 ? 6 : 4) * density, paint);
-                canvas.drawText(i == 0 ? "玩家" : Integer.toString(i), x + 8 * density, y, paint);
-            }
-            paint.setColor(Color.LTGRAY);
-            canvas.drawText("+Y", left, Math.max(12 * density, top - 5 * density), paint);
-            canvas.drawText("+X", left + side - 20 * density, top + side + 17 * density, paint);
-        }
-    }
 }

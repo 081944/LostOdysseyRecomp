@@ -34,6 +34,7 @@ public final class RuntimeActivity extends SDLActivity {
     /** A start that stays in the foreground this long counts as reached for the driver choice. */
     private static final long BOOT_SETTLED_MS = 15000;
 
+    private BodyRumble bodyRumble;
     private TouchControlsView touchControls;
     private DualScreenManager dualScreen;
     /** Why the renderer could not start with the selected driver; set from native code. */
@@ -65,6 +66,7 @@ public final class RuntimeActivity extends SDLActivity {
             }
             return insets;
         });
+        bodyRumble = new BodyRumble(this);
         GameStorage.prepare(this);
         GpuDriverStore.markBootPending(this);
         if (mLayout != null && !mBrokenLibraries) {
@@ -110,6 +112,10 @@ public final class RuntimeActivity extends SDLActivity {
 
     @Override
     protected boolean onUnhandledMessage(int command, Object param) {
+        if (command == 0x8001 && param instanceof Integer) {
+            if (bodyRumble != null) bodyRumble.apply((Integer) param);
+            return true;
+        }
         if (command == COMMAND_OPEN_GAME_FOLDER) {
             openGameFolderPage();
             return true;
@@ -133,6 +139,7 @@ public final class RuntimeActivity extends SDLActivity {
 
     @Override
     protected void onPause() {
+        if (bodyRumble != null) bodyRumble.setActive(false);
         if (dualScreen != null) dualScreen.stop();
         if (touchControls != null) touchControls.onHostPause();
         // Leaving the game is when a player connects USB to fetch the log.
@@ -188,6 +195,7 @@ public final class RuntimeActivity extends SDLActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (bodyRumble != null) bodyRumble.setActive(true);
         if (dualScreen != null) dualScreen.start();
         hideSystemBars();
         if (touchControls != null) touchControls.onHostResume();
@@ -205,6 +213,7 @@ public final class RuntimeActivity extends SDLActivity {
 
     @Override
     protected void onDestroy() {
+        if (bodyRumble != null) bodyRumble.setActive(false);
         if (dualScreen != null) dualScreen.stop();
         if (touchControls != null) touchControls.clearTouches();
         bootHandler.removeCallbacks(bootSettled);

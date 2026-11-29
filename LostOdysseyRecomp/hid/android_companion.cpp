@@ -2,6 +2,7 @@
 #include "android_companion.h"
 #include <debug/map_info.h>
 #include <debug/teleport.h>
+#include <debug/battle_menu.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -21,6 +22,7 @@ struct Snapshot {
     debug_menu::MapInfo map;
     debug_menu::TeleportSnapshot field;
     Clock::time_point time{};
+    bool mapVisible = false;
 } snapshot;
 
 // Native wide strings are UTF-32 on Android, while existing guest text readers
@@ -49,6 +51,8 @@ bool Finite(debug_menu::Position p) {
 }
 }
 
+uint64_t android_companion::Session() { return session.load(std::memory_order_relaxed); }
+
 void android_companion::Publish() {
     const auto publicationSession = session.load(std::memory_order_relaxed);
     if (!(publicationSession & 1)) return;
@@ -60,6 +64,9 @@ void android_companion::Publish() {
     Snapshot next;
     next.map = debug_menu::GetMapInfo();
     next.field = debug_menu::GetTeleportSnapshot();
+    // Reading the retail minimap does not require teleport eligibility. That
+    // stricter predicate rejects control gates, menus and unverified field states.
+    next.mapVisible = next.map.available && !debug_menu::CurrentBattle();
     next.time = now;
     if (!next.map.available || !next.field.available || !Finite(next.field.current)) {
         next.field.available = false;
@@ -70,6 +77,14 @@ void android_companion::Publish() {
     }
     std::lock_guard lock(mutex);
     if (session.load(std::memory_order_relaxed) == publicationSession) snapshot = std::move(next);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_io_github_freefrank_lostodyssey_CompanionSnapshot_nativeMapVisible(JNIEnv*, jclass) {
+    std::unique_lock lock(mutex, std::try_to_lock);
+    return lock.owns_lock() && (session.load(std::memory_order_relaxed) & 1) &&
+        Clock::now() - snapshot.time < std::chrono::milliseconds(1500) && snapshot.mapVisible
+        ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT void JNICALL

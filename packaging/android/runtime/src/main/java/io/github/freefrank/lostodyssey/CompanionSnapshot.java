@@ -36,4 +36,7 @@ final class CompanionSnapshot {
     static CompanionSnapshot waiting() { return new CompanionSnapshot(null, null, null, null); }
     static native void nativeSetEnabled(boolean enabled);
     static native CompanionSnapshot nativeRead();
+    static native boolean nativeMapVisible();
+    static native float[] nativeMinimap();
+    static native int[] nativeMinimapTexture(int id);
 }

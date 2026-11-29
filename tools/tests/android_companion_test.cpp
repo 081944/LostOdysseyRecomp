@@ -11,6 +11,7 @@ namespace {
 debug_menu::MapInfo mapInput;
 debug_menu::TeleportSnapshot fieldInput;
 int mapReads = 0;
+uint32_t battle = 0;
 JNIEnv* activeEnvironment = nullptr;
 bool restartDuringRead = false;
 std::vector<std::unique_ptr<std::u16string>> strings;
@@ -80,6 +81,7 @@ debug_menu::MapInfo debug_menu::GetMapInfo() {
     return mapInput;
 }
 debug_menu::TeleportSnapshot debug_menu::GetTeleportSnapshot() { return fieldInput; }
+uint32_t debug_menu::CurrentBattle() { return battle; }
 
 int main() {
     try {
@@ -118,10 +120,24 @@ int main() {
         Read(env);
         Require(!capturedPositions.empty(), "the new session accepts its own publication");
 
+        Require(Java_io_github_freefrank_lostodyssey_CompanionSnapshot_nativeMapVisible(&env, nullptr), "retail minimap visible in field");
+        fieldInput.available = false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(260));
+        android_companion::Publish();
+        Require(Java_io_github_freefrank_lostodyssey_CompanionSnapshot_nativeMapVisible(&env, nullptr), "retail minimap does not require teleport eligibility");
+        battle = 1;
+        std::this_thread::sleep_for(std::chrono::milliseconds(260));
+        android_companion::Publish();
+        Require(!Java_io_github_freefrank_lostodyssey_CompanionSnapshot_nativeMapVisible(&env, nullptr), "battle must hide field minimap");
+        battle = 0;
+        fieldInput.available = true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(260));
+        android_companion::Publish();
         // A stale producer must not leave ghost markers after loading or a stopped game thread.
         std::this_thread::sleep_for(std::chrono::milliseconds(1600));
         Read(env);
         Require(capturedPositions.empty() && capturedLabels.empty(), "stale snapshot expires");
+        Require(!Java_io_github_freefrank_lostodyssey_CompanionSnapshot_nativeMapVisible(&env, nullptr), "stale minimap expires");
         mapInput.available = false;
         android_companion::Publish();
         Read(env);
