@@ -8,8 +8,8 @@ if [[ -z "$sdk" ]]; then
     exit 1
 fi
 
-ndk="$sdk/ndk/28.2.13676358"
-cmake="$sdk/cmake/3.22.1/bin/cmake"
+ndk="$sdk/ndk/29.0.14206865"
+cmake="$sdk/cmake/3.31.6/bin/cmake"
 llvm_bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
 for executable in "$cmake" "$llvm_bin/llvm-readelf" "$llvm_bin/llvm-nm" "$llvm_bin/llvm-strip"; do
     if [[ ! -x "$executable" ]]; then

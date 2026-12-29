@@ -7,8 +7,8 @@ apply from: '../sdl-java.gradle'
 android {
     namespace 'io.github.freefrank.lostodyssey.probe'
     compileSdk = (project.findProperty('loCompileSdk') ?: '35').toInteger()
-    buildToolsVersion = (project.findProperty('loBuildToolsVersion') ?: '35.0.0').toString()
-    ndkVersion = (project.findProperty('loNdkVersion') ?: '28.2.13676358').toString()
+    buildToolsVersion = (project.findProperty('loBuildToolsVersion') ?: '36.0.0').toString()
+    ndkVersion = (project.findProperty('loNdkVersion') ?: '29.0.14206865').toString()
 
     defaultConfig {
         applicationId 'io.github.freefrank.lostodyssey.probe'

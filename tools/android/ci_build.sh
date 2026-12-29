@@ -14,7 +14,7 @@ set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 cache=${LO_ANDROID_CI_CACHE:-${RUNNER_TEMP:-$repo/out}/lo-android-ci}
-ndk_version=28.2.13676358
+ndk_version=29.0.14206865
 cmdline_tools_url=${LO_ANDROID_CMDLINE_TOOLS:-https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip}
 jobs=${LO_BUILD_JOBS:-$(nproc)}
 
@@ -63,8 +63,8 @@ if [[ ! -x "$sdkmanager" ]]; then
     rm -rf "$tmp"
 fi
 yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
-"$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" \
-    "ndk;$ndk_version" "cmake;3.22.1" >/dev/null
+"$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" \
+    "ndk;$ndk_version" "cmake;3.31.6" >/dev/null
 "$sdkmanager" --list_installed
 
 echo "== Android DXC"

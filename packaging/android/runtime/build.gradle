@@ -50,8 +50,8 @@ def loDebugKeystore = System.getenv('LO_ANDROID_DEBUG_KEYSTORE')
 android {
     namespace 'io.github.freefrank.lostodyssey'
     compileSdk = (project.findProperty('loCompileSdk') ?: '35').toInteger()
-    buildToolsVersion = (project.findProperty('loBuildToolsVersion') ?: '35.0.0').toString()
-    ndkVersion = (project.findProperty('loNdkVersion') ?: '28.2.13676358').toString()
+    buildToolsVersion = (project.findProperty('loBuildToolsVersion') ?: '36.0.0').toString()
+    ndkVersion = (project.findProperty('loNdkVersion') ?: '29.0.14206865').toString()
     defaultConfig {
         applicationId = (project.findProperty('loApplicationId') ?: 'io.github.user081944.lostodyssey.thor').toString()
         minSdk 26

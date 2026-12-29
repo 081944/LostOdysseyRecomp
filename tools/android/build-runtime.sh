@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Set ANDROID_HOME or ANDROID_SDK_ROOT}}
-ndk="$sdk/ndk/28.2.13676358"
+ndk="$sdk/ndk/29.0.14206865"
 build=${LO_ANDROID_BUILD_DIR:-"$repo/out/build/android-runtime"}
 gradle=${GRADLE:-"$repo/packaging/android/gradlew"}
 dxc=${LO_ANDROID_DXC:-"$repo/out/android-dxc/libdxcompiler.so"}
